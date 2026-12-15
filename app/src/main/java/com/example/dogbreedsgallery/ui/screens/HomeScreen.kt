@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,6 +14,7 @@ import coil3.compose.AsyncImage
 import com.example.dogbreedsgallery.data.local.BreedEntity
 import com.example.dogbreedsgallery.ui.BreedViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(vm: BreedViewModel, onBreedClick: (Int) -> Unit, onFavClick: () -> Unit) {
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -36,9 +38,15 @@ fun HomeScreen(vm: BreedViewModel, onBreedClick: (Int) -> Unit, onFavClick: () -
                 state.isLoading && state.breeds.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
                 state.error != null && state.breeds.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Ошибка: ${state.error}") }
                 state.breeds.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) { Text("Ничего не найдено") }
-                else -> LazyColumn(Modifier.fillMaxSize()) {
-                    items(state.breeds, key = { it.id }) { breed ->
-                        BreedCard(breed, onClick = { onBreedClick(breed.id) }, onFav = { vm.toggleFavorite(breed) })
+                else -> PullToRefreshBox(
+                    isRefreshing = state.isLoading,
+                    onRefresh = { vm.refresh() },
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(state.breeds, key = { it.id }) { breed ->
+                            BreedCard(breed, onClick = { onBreedClick(breed.id) }, onFav = { vm.toggleFavorite(breed) })
+                        }
                     }
                 }
             }
@@ -48,7 +56,7 @@ fun HomeScreen(vm: BreedViewModel, onBreedClick: (Int) -> Unit, onFavClick: () -
 
 @Composable
 fun BreedCard(breed: BreedEntity, onClick: () -> Unit, onFav: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(8.dp), onClick = onClick) {
+    Card(modifier = Modifier.fillMaxWidth().padding(8.dp), onClick = onClick) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = breed.imageUrl,

@@ -10,19 +10,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.dogbreedsgallery.ui.BreedViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailScreen(vm: BreedViewModel, breedId: Int, onBack: () -> Unit) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val breed = state.breeds.find { it.id == breedId }
     Scaffold(topBar = {
-        TopAppBar(title = { Text(breed?.name ?: "Детали") },
-            navigationIcon = { TextButton(onClick = onBack) { Text("←") } })
+        TopAppBar(
+            title = { Text(breed?.name ?: "Детали") },
+            navigationIcon = { TextButton(onClick = onBack) { Text("←") } }
+        )
     }) { padding ->
         if (breed == null) {
-            Box(Modifier.padding(padding).fillMaxSize(), Alignment.Center) { Text("Не найдено") }
+            Box(Modifier.padding(padding).fillMaxSize(), Alignment.Center) {
+                Text("Не найдено")
+            }
         } else {
             Column(Modifier.padding(padding).padding(16.dp)) {
-                AsyncImage(model = breed.imageUrl, contentDescription = breed.name, modifier = Modifier.fillMaxWidth().height(250.dp))
+                AsyncImage(
+                    model = breed.imageUrl,
+                    contentDescription = breed.name,
+                    modifier = Modifier.fillMaxWidth().height(250.dp)
+                )
                 Spacer(Modifier.height(16.dp))
                 Text(breed.name, style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(8.dp))
